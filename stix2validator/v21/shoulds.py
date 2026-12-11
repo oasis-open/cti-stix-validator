@@ -1263,7 +1263,7 @@ def types_strict(instance):
     """Ensure that no custom object types are used, but only the official ones
     from the specification.
     """
-    if instance['type'] not in enums.TYPES:
+    if instance['type'] not in enums.TYPES and instance['type'] not in enums.OBSERVABLE_TYPES:
         yield JSONError("Object type '%s' is not one of those defined in the"
                         " specification." % instance['type'], instance['id'])
 
