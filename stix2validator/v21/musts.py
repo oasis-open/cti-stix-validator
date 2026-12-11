@@ -341,30 +341,6 @@ def observable_object_references_helper(obj, key, instance):
 
 
 @cyber_observable_check("2.1")
-def artifact_mime_type(instance):
-    """Ensure the 'mime_type' property of artifact objects comes from the
-    Template column in the IANA media type registry.
-    """
-    if ('type' in instance and instance['type'] == 'artifact' and 'mime_type' in instance):
-        if enums.media_types():
-            if instance['mime_type'] not in enums.media_types():
-                yield JSONError("The 'mime_type' property of object '%s' "
-                                "('%s') must be an IANA registered MIME "
-                                "Type of the form 'type/subtype'."
-                                % (instance['id'], instance['mime_type']), instance['id'])
-
-        else:
-            info("Can't reach IANA website; using regex for mime types.")
-            mime_re = re.compile(r'^(application|audio|font|image|message|model'
-                                 '|multipart|text|video)/[a-zA-Z0-9.+_-]+')
-            if not mime_re.match(instance['mime_type']):
-                yield JSONError("The 'mime_type' property of object '%s' "
-                                "('%s') should be an IANA MIME Type of the"
-                                " form 'type/subtype'."
-                                % (instance['id'], instance['mime_type']), instance['id'])
-
-
-@cyber_observable_check("2.1")
 def character_set(obj):
     """Ensure certain properties of cyber observable objects come from the IANA
     Character Set list.
@@ -588,7 +564,6 @@ def list_musts(options):
         granular_markings_circular_refs,
         marking_selector_syntax,
         observable_object_references,
-        artifact_mime_type,
         character_set,
         language,
         software_language,

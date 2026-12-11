@@ -953,12 +953,12 @@ def network_traffic_ports(instance):
 
 @cyber_observable_check("2.1")
 def mime_type(instance):
-    """Ensure the 'mime_type' property of file objects comes from the Template
-    column in the IANA media type registry.
+    """Recommend IANA media types for the 'mime_type' property of file and
+    artifact objects.
     """
     mime_pattern = re.compile(r'^(application|audio|font|image|message|model'
                               '|multipart|text|video)/[a-zA-Z0-9.+_-]+')
-    if 'type' in instance and instance['type'] == 'file' and 'mime_type' in instance:
+    if instance.get('type') in ('file', 'artifact') and 'mime_type' in instance:
         if enums.media_types():
             if instance['mime_type'] not in enums.media_types():
                 yield JSONError("The 'mime_type' property of object '%s' "
