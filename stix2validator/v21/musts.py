@@ -110,11 +110,16 @@ def timestamp(instance):
 
 def compare(first, op, second):
     comp = getattr(operator, op)
-    if TIMESTAMP_FORMAT_RE.match(first) and TIMESTAMP_FORMAT_RE.match(second):
-        created_datetime = datetime_from_str(first)
-        modified_datetime = datetime_from_str(second)
-        if isinstance(created_datetime, datetime) and isinstance(modified_datetime, datetime):
-            return comp(created_datetime, modified_datetime)
+    if TIMESTAMP_FORMAT_RE.fullmatch(first) and TIMESTAMP_FORMAT_RE.fullmatch(second):
+        first_seconds, _, first_fraction = first[:-1].partition('.')
+        second_seconds, _, second_fraction = second[:-1].partition('.')
+        first_datetime = datetime_from_str(first_seconds + 'Z')
+        second_datetime = datetime_from_str(second_seconds + 'Z')
+        if isinstance(first_datetime, datetime) and isinstance(second_datetime, datetime):
+            # STIX fractions can exceed datetime's microsecond precision.
+            # Removing trailing zeros makes equal fractions compare equally.
+            return comp((first_datetime, first_fraction.rstrip('0')),
+                        (second_datetime, second_fraction.rstrip('0')))
     return comp(first, second)
 
 
