@@ -761,6 +761,26 @@ class ObservedDataTestCases(ValidatorTest):
         }
         self.assertFalseWithOptions(observed_data)
 
+    def test_artifact_decryption_key_without_encryption_algorithm(self):
+        observed_data = {
+            "type": "artifact",
+            "id": "artifact--ff1e0780-358c-5808-a8c7-d0fca4ef6ef4",
+            "mime_type": "application/zip",
+            "payload_bin": "VBORw0KGgoAAAANSUhEUgAAADI==",
+            "decryption_key": "My voice is my passport"
+        }
+        results = validate_string(json.dumps(observed_data), self.options)
+        assert not results.is_valid
+        messages = [str(e) for e in results.errors]
+        assert any("'decryption_key' must not be present when "
+                   "'encryption_algorithm' is absent" in m for m in messages)
+        # The error must not blame the (valid) payload_bin
+        assert not any("'payload_bin' must be base64 encoded" in m
+                       for m in messages)
+
+        observed_data['encryption_algorithm'] = "AES-256-GCM"
+        self.assertTrueWithOptions(observed_data)
+
     def test_hash_length(self):
         observed_data = copy.deepcopy(self.valid_object)
         hash_name = "abcdefghijklmnopqrstuvwxyz0123456789"
