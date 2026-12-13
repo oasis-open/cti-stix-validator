@@ -182,7 +182,15 @@ def pretty_error(error, verbose=False):
                     msg = "Since 'is_multipart' is false, 'body' must be a string"\
                           " and the 'body_multipart' property must not be present."
             elif 'type' in error.instance and error.instance['type'] == 'artifact':
-                if 'payload_bin' in error.instance and 'url' in error.instance:
+                # The artifact schema has two 'oneOf' constraints: one for
+                # the payload ('payload_bin' or 'url') and one for the
+                # encryption properties. Tell them apart by what they require.
+                if "'encryption_algorithm'" in str(error.validator_value):
+                    if ('decryption_key' in error.instance and
+                            'encryption_algorithm' not in error.instance):
+                        msg = "'decryption_key' must not be present when "\
+                              "'encryption_algorithm' is absent"
+                elif 'payload_bin' in error.instance and 'url' in error.instance:
                     msg = "'artifact' object must contain either 'payload_bin' "\
                           "or 'url' but not both"
                 elif 'payload_bin' in error.instance:
