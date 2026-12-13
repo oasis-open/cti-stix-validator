@@ -345,3 +345,9 @@ class IndicatorTestCases(ValidatorTest):
 
         self.assertTrueWithOptions(indicator)
         self.assertTrueWithOptions(indicator, strict_properties=True)
+
+    def test_pattern_new_tld_domain_name(self):
+        """Patterns with new TLDs such as .zip must be accepted (#220)."""
+        indicator = copy.deepcopy(self.valid_indicator)
+        indicator["pattern"] = "[domain-name:value = 'example.zip']"
+        self.assertTrueWithOptions(indicator)
