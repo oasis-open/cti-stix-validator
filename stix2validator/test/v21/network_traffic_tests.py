@@ -76,6 +76,7 @@ class ObservedDataTestCases(ValidatorTest):
 
     def test_network_traffic_http_request_header(self):
         net_traffic = copy.deepcopy(self.valid_net_traffic)
+        net_traffic['protocols'].append('http')
         net_traffic['extensions'] = {
             "http-request-ext": {
                 "request_method": "get",

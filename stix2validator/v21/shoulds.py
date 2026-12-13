@@ -978,9 +978,8 @@ def mime_type(instance):
 
 @cyber_observable_check("2.1")
 def protocols(instance):
-    """Ensure the 'protocols' property of network-traffic objects contains only
-    values from the IANA Service Name and Transport Protocol Port Number
-    Registry.
+    """Check registered protocol names and the protocols of predefined
+    network-traffic extensions.
     """
     if ('type' in instance and instance['type'] == 'network-traffic' and
             'protocols' in instance):
@@ -1002,6 +1001,23 @@ def protocols(instance):
                                     "Protocol Port Number Registry."
                                     % (instance['id'], prot), instance['id'],
                                     'protocols')
+
+        # STIX 2.1 sections 6.12.2, 6.12.3 and 6.12.5 specify these values.
+        extension_protocols = {
+            'http-request-ext': 'http',
+            'icmp-ext': 'icmp',
+            'tcp-ext': 'tcp',
+        }
+        extensions = instance.get('extensions', {})
+        if not isinstance(extensions, Mapping):
+            return
+        for extension, protocol in extension_protocols.items():
+            if extension in extensions and protocol not in instance['protocols']:
+                yield JSONError("The 'protocols' property of object '%s' "
+                                "should include '%s' when the '%s' extension "
+                                "is present."
+                                % (instance['id'], protocol, extension), instance['id'],
+                                'protocols')
 
 
 @cyber_observable_check("2.1")
