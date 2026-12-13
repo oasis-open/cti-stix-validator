@@ -911,3 +911,22 @@ class ObservedDataTestCases(ValidatorTest):
             "resolves_to_refs": ["ipv4-addr--efcd5e80-570d-4131-b213-62cb18eaa6a8"]
         }
         self.assertTrueWithOptions(observed_data)
+
+    def test_new_tld_domain_names(self):
+        """New TLDs such as .zip must be accepted (regression test for #220)."""
+        for domain in ("example.zip", "www.example.zip", "example.mov"):
+            observed_data = {
+                "type": "domain-name",
+                "spec_version": "2.1",
+                "id": "domain-name--ecb120bf-2694-5902-a737-62b74539a41b",
+                "value": domain,
+            }
+            self.assertTrueWithOptions(observed_data)
+
+            url = {
+                "type": "url",
+                "spec_version": "2.1",
+                "id": "url--c1477287-23ac-5971-a010-5c287877fa60",
+                "value": "https://%s/file.txt" % domain,
+            }
+            self.assertTrueWithOptions(url)
