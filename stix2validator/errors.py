@@ -234,7 +234,8 @@ def pretty_error(error, verbose=False):
             else:
                 raise TypeError
         except TypeError:
-            msg = msg + ':\n' + remove_u(str(error.schema))
+            if verbose:
+                msg = msg + ':\n' + remove_u(str(error.schema))
 
     # Reword forbidden property or value errors
     elif error.validator == 'not':
@@ -278,6 +279,7 @@ def pretty_error(error, verbose=False):
             else:
                 raise TypeError
         except TypeError:
-            msg = msg + ':\n' + remove_u(str(error.schema))
+            if verbose:
+                msg = msg + ':\n' + remove_u(str(error.schema))
 
     return error_loc + msg
