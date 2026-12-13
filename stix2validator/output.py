@@ -1,4 +1,6 @@
+import io
 import logging
+import re
 
 from colorama import Fore, Style, init
 
@@ -8,6 +10,7 @@ _YELLOW = Fore.YELLOW
 _RED = Fore.RED + Style.BRIGHT
 _VERBOSE = False
 _SILENT = False
+_ANSI_RE = re.compile(r'\x1b\[[0-9;]*m')
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +191,21 @@ def print_file_results(file_result):
         print_fatal_results(file_result.fatal, 1)
 
 
+def _normalize_results(results, func_name):
+    """Wrap a single results object in a list and check that every item can
+    log itself.
+    """
+    if not isinstance(results, list):
+        results = [results]
+
+    for r in results:
+        if not callable(getattr(r, 'log', None)):
+            raise ValueError('Argument to %s() must be a list of '
+                             'FileValidationResults or ObjectValidationResults.'
+                             % func_name)
+    return results
+
+
 def print_results(results):
     """Print `results` (the results of validation) to stdout.
 
@@ -196,12 +214,50 @@ def print_results(results):
                  instances.
 
     """
-    if not isinstance(results, list):
-        results = [results]
+    for r in _normalize_results(results, 'print_results'):
+        r.log()
 
-    for r in results:
-        try:
+
+def format_results(results, color=False):
+    """Return `results` (the results of validation) as a string, formatted
+    exactly like :func:`print_results` displays them.
+
+    Nothing is printed, and the result does not depend on the logging
+    configuration of the application or on the "silent" setting.
+
+    Args:
+        results: A list of FileValidationResults or ObjectValidationResults
+                 instances.
+        color (bool): If True, keep the ANSI color codes that
+                 :func:`print_results` uses. Defaults to False, which returns
+                 plain text.
+
+    Returns:
+        str: The formatted results, one line per message.
+
+    """
+    global _SILENT
+    results = _normalize_results(results, 'format_results')
+
+    buf = io.StringIO()
+    handler = logging.StreamHandler(buf)
+    handler.setFormatter(logging.Formatter('%(message)s'))
+
+    old_level, old_propagate, old_silent = logger.level, logger.propagate, _SILENT
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    logger.propagate = False
+    _SILENT = False
+    try:
+        for r in results:
             r.log()
-        except AttributeError:
-            raise ValueError('Argument to print_results() must be a list of '
-                             'FileValidationResults or ObjectValidationResults.')
+    finally:
+        _SILENT = old_silent
+        logger.propagate = old_propagate
+        logger.setLevel(old_level)
+        logger.removeHandler(handler)
+
+    text = buf.getvalue()
+    if not color:
+        text = _ANSI_RE.sub('', text)
+    return text

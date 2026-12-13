@@ -24,6 +24,17 @@ own tools. You can validate a JSON file:
   results = validate_file("stix_file.json")
   print_results(results)
 
+If you need the output as a string instead of printing it, use
+``format_results()``, which returns the same text that ``print_results()``
+displays (without color codes, unless called with ``color=True``):
+
+.. code:: python
+
+  from stix2validator import validate_file, format_results
+
+  results = validate_file("stix_file.json")
+  text = format_results(results)
+
 You can also validate a JSON string, and check if the input passed
 validation:
 

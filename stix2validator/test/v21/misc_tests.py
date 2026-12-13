@@ -6,8 +6,9 @@ import sys
 
 import pytest
 
-from ... import (NoJSONFileFoundError, ValidationOptions, print_results,
-                 run_validation, validate_file, validate_string)
+from ... import (NoJSONFileFoundError, ValidationOptions, format_results,
+                 print_results, run_validation, validate_file,
+                 validate_string)
 from .tool_tests import VALID_TOOL
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(message)s')
@@ -170,3 +171,50 @@ def test_run_validation_stdin(monkeypatch):
     options = ValidationOptions(files=sys.stdin)
     results = run_validation(options)
     assert results[0].is_valid
+
+
+def test_format_results_matches_print_results(caplog):
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    assert not results.is_valid
+
+    with caplog.at_level(logging.DEBUG, logger='stix2validator.output'):
+        print_results(results)
+    printed = "\n".join(r.getMessage() for r in caplog.records)
+    printed = re.sub(r'\x1b\[[0-9;]*m', '', printed)
+
+    text = format_results(results)
+    assert text.rstrip("\n") == printed
+    assert "Results for: " in text
+    assert "\x1b" not in text
+
+
+def test_format_results_valid_and_list(capsys):
+    results = validate_file(IDENTITY, ValidationOptions(strict=True))
+    text = format_results([results, results])
+    assert text.count("Results for: ") == 2
+    assert "Valid" in text
+    # Nothing is printed by format_results
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err == ""
+
+
+def test_format_results_color():
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    assert "\x1b[" in format_results(results, color=True)
+    assert "\x1b[" not in format_results(results)
+
+
+def test_format_results_ignores_silent_and_restores_it():
+    from ... import output
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    output.set_silent(True)
+    try:
+        assert "Results for: " in format_results(results)
+        assert output._SILENT is True
+    finally:
+        output.set_silent(False)
+
+
+def test_format_results_bad_argument():
+    with pytest.raises(ValueError):
+        format_results("not results")
