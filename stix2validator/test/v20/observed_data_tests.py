@@ -907,9 +907,10 @@ class ObservedDataTestCases(ValidatorTest):
     def test_new_tld_domain_names(self):
         """New TLDs such as .zip must be accepted (regression test for #220)."""
         for domain in ("example.zip", "www.example.zip", "example.mov"):
-            observed_data = copy.deepcopy(self.valid_observed_data)
-            observed_data['objects'] = {
-                "0": {"type": "domain-name", "value": domain},
-                "1": {"type": "url", "value": "https://%s/file.txt" % domain},
-            }
-            self.assertTrueWithOptions(observed_data)
+            with self.subTest(domain=domain):
+                observed_data = copy.deepcopy(self.valid_observed_data)
+                observed_data['objects'] = {
+                    "0": {"type": "domain-name", "value": domain},
+                    "1": {"type": "url", "value": "https://%s/file.txt" % domain},
+                }
+                self.assertTrueWithOptions(observed_data)
