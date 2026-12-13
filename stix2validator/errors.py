@@ -66,6 +66,20 @@ def remove_u(input):
     return re.sub(r"(^| )(|\[|\(|\{|\[\{)u'", r"\g<1>\g<2>'", input)
 
 
+def _requires_property(schema, name):
+    """Return True if any (nested) subschema of ``schema`` lists ``name`` in a
+    'required' keyword.
+    """
+    if isinstance(schema, dict):
+        required = schema.get('required')
+        if isinstance(required, list) and name in required:
+            return True
+        return any(_requires_property(v, name) for v in schema.values())
+    if isinstance(schema, list):
+        return any(_requires_property(v, name) for v in schema)
+    return False
+
+
 def pretty_error(error, verbose=False):
     """Return an error message that is easier to read and more useful.
     May require updating if the schemas change significantly.
@@ -185,7 +199,7 @@ def pretty_error(error, verbose=False):
                 # The artifact schema has two 'oneOf' constraints: one for
                 # the payload ('payload_bin' or 'url') and one for the
                 # encryption properties. Tell them apart by what they require.
-                if "'encryption_algorithm'" in str(error.validator_value):
+                if _requires_property(error.validator_value, 'encryption_algorithm'):
                     if ('decryption_key' in error.instance and
                             'encryption_algorithm' not in error.instance):
                         msg = "'decryption_key' must not be present when "\
