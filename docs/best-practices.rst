@@ -468,10 +468,15 @@ Optional Checks - STIX 2.1
 |        |                             |                                        | form 'type/subtype'.                   |
 +--------+-----------------------------+----------------------------------------+----------------------------------------+
 |  272   | protocols                   | certain property values are valid IANA | The 'protocols' property of object     |
-|        |                             | Service and Protocol names             | '<identifier>' contains a value        |
-|        |                             |                                        | ('<protocol>') not in IANA Service     |
-|        |                             |                                        | Name and Transport Protocol Port       |
+|        |                             | Service and Protocol names; in 2.1,    | '<identifier>' contains a value        |
+|        |                             | HTTP, ICMP and TCP extensions have     | ('<protocol>') not in IANA Service     |
+|        |                             | their corresponding protocol listed    | Name and Transport Protocol Port       |
 |        |                             |                                        | Number Registry.                       |
+|        |                             |                                        |                                        |
+|        |                             |                                        | The 'protocols' property of object     |
+|        |                             |                                        | '<identifier>' should include          |
+|        |                             |                                        | '<protocol>' when the '<extension>'    |
+|        |                             |                                        | extension is present.                  |
 +--------+-----------------------------+----------------------------------------+----------------------------------------+
 |  273   | ipfix                       | certain property values are valid IANA | The 'ipfix' property of object         |
 |        |                             | IP Flow Information Export (IPFIX)     | '<identifier>' contains a key          |
