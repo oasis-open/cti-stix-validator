@@ -2,7 +2,7 @@ import copy
 import json
 
 from . import ValidatorTest
-from ... import validate_parsed_json, validate_string
+from ... import ValidationOptions, validate_parsed_json, validate_string
 
 VALID_TOOL = u"""
 {
@@ -81,6 +81,30 @@ class ToolTestCases(ValidatorTest):
         self.assertEqual(results.is_valid, False)
 
         self.check_ignore(tool, 'kill-chain-names')
+
+    def test_kill_chain_phase_missing_property(self):
+        # A missing or non-string phase_name is a schema error, not a crash.
+        tool = copy.deepcopy(self.valid_tool)
+        del tool['kill_chain_phases'][0]['phase_name']
+        results = validate_parsed_json(tool, self.options)
+        self.assertEqual(results.is_valid, False)
+        self.assertTrue(any("phase_name" in str(e) for e in results.errors))
+
+        tool['kill_chain_phases'][0]['phase_name'] = 5
+        results = validate_parsed_json(tool, self.options)
+        self.assertEqual(results.is_valid, False)
+        self.assertTrue(any("phase_name" in str(e) for e in results.errors))
+
+    def test_kill_chain_names_checked_after_incomplete_phase(self):
+        # A phase without kill_chain_name must not stop the check of later phases.
+        tool = copy.deepcopy(self.valid_tool)
+        tool['kill_chain_phases'] = [
+            {"phase_name": "command-and-control"},
+            {"kill_chain_name": "Some Thing", "phase_name": "command-and-control"},
+        ]
+        results = validate_parsed_json(tool, ValidationOptions(version="2.1"))
+        self.assertEqual(results.is_valid, False)
+        self.assertTrue(any("'Some Thing'" in w for w in results.warnings))
 
     def test_format_and_value_checks(self):
         tool = copy.deepcopy(self.valid_tool)
