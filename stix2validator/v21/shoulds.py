@@ -1101,12 +1101,15 @@ def countries(instance):
     """Ensure that the `country` property of `location` objects is a valid
     ISO 3166-1 ALPHA-2 Code.
     """
-    if (instance['type'] == 'location' and 'country' in instance and not
-            instance['country'].upper() in enums.COUNTRY_CODES):
+    if instance['type'] != 'location' or 'country' not in instance:
+        return
+    if not isinstance(instance['country'], str):
+        return  # wrong type is reported by the schema
 
+    if instance['country'].upper() not in enums.COUNTRY_CODES:
         return JSONError("Location `country` should be a valid ISO 3166-1 "
                          "ALPHA-2 Code.",
-                         instance['id'], 'marking-definition-type')
+                         instance['id'], 'countries')
 
 
 @cyber_observable_check("2.1")
