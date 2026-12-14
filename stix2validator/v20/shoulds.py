@@ -149,20 +149,22 @@ def kill_chain_phase_names(instance):
     """
     if instance['type'] in enums.KILL_CHAIN_PHASE_USES and 'kill_chain_phases' in instance:
         for phase in instance['kill_chain_phases']:
+            # Missing properties and wrong types are reported by the schemas;
+            # only check the naming style of the values that are present.
+            if not isinstance(phase, dict):
+                continue
 
-            if 'kill_chain_name' not in phase:
-                # Since this field is required, schemas will already catch the error
-                return
-
-            chain_name = phase['kill_chain_name']
-            if not chain_name.islower() or '_' in chain_name or ' ' in chain_name:
+            chain_name = phase.get('kill_chain_name')
+            if isinstance(chain_name, str) and (
+                    not chain_name.islower() or '_' in chain_name or ' ' in chain_name):
                 yield JSONError("kill_chain_name '%s' should be all lowercase"
                                 " and use hyphens instead of spaces or "
                                 "underscores as word separators." % chain_name,
                                 instance['id'], 'kill-chain-names')
 
-            phase_name = phase['phase_name']
-            if not phase_name.islower() or '_' in phase_name or ' ' in phase_name:
+            phase_name = phase.get('phase_name')
+            if isinstance(phase_name, str) and (
+                    not phase_name.islower() or '_' in phase_name or ' ' in phase_name):
                 yield JSONError("phase_name '%s' should be all lowercase and "
                                 "use hyphens instead of spaces or underscores "
                                 "as word separators." % phase_name,
