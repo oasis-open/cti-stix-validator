@@ -25,12 +25,15 @@ def test_one_of_error_omits_schema_by_default():
     assert "is not valid under any of the given schemas" in msg
     assert "'integer'" not in msg
     assert "\n" not in msg
+    assert msg.endswith("(for more details use --verbose)")
 
 
 def test_one_of_error_includes_schema_when_verbose():
     msg = pretty_error(_one_of_error(), verbose=True)
     assert "is not valid under any of the given schemas" in msg
     assert "'integer'" in msg
+    # str(error) already contains the schema; it must not be added again
+    assert msg.count("'integer'") == 1
 
 
 def test_any_of_error_omits_schema_by_default():
@@ -38,8 +41,10 @@ def test_any_of_error_omits_schema_by_default():
     assert "is not valid under any of the given schemas" in msg
     assert "'integer'" not in msg
     assert "\n" not in msg
+    assert msg.endswith("(for more details use --verbose)")
 
 
 def test_any_of_error_includes_schema_when_verbose():
     msg = pretty_error(_any_of_error(), verbose=True)
     assert "'integer'" in msg
+    assert msg.count("'integer'") == 1
