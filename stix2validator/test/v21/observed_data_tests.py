@@ -2,7 +2,7 @@ import copy
 import json
 
 from . import ValidatorTest
-from ... import validate_parsed_json, validate_string
+from ... import ValidationOptions, validate_parsed_json, validate_string
 
 VALID_OBSERVED_DATA_DEFINITION = u"""
 {
@@ -570,6 +570,24 @@ class ObservedDataTestCases(ValidatorTest):
         self.assertFalseWithOptions(observed_data)
 
         self.check_ignore(observed_data, 'uuid-check')
+
+    def test_uuidv4_sco_is_only_a_should(self):
+        """A UUIDv5 for SCO ids is a SHOULD: using another version is only a
+        warning, and is not an error unless strict mode is enabled (#186).
+        """
+        observed_data = copy.deepcopy(self.valid_object)
+        observed_data['id'] = "file--ff1e0780-358c-4808-a8c7-d0fca4ef6ef4"
+
+        results = validate_parsed_json(
+            observed_data, ValidationOptions(strict=False))
+        assert results.is_valid
+        assert not results.errors
+        assert any('{103}' in str(w) for w in results.warnings)
+
+        results = validate_parsed_json(
+            observed_data, ValidationOptions(strict=True))
+        assert not results.is_valid
+        assert any('{103}' in str(e) for e in results.errors)
 
     def test_file_mime_type(self):
         observed_data = copy.deepcopy(self.valid_object)
