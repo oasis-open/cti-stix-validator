@@ -410,7 +410,9 @@ class ObservedDataTestCases(ValidatorTest):
         self.assertFalseWithOptions(observed_data, strict_properties=True)
         self.assertFalseWithOptions(observed_data, strict_properties=True, disabled='extensions-use')
         self.assertFalseWithOptions(observed_data, disabled='extensions-use')
-        self.assertTrueWithOptions(observed_data, disabled='extensions-use,custom-prefix,custom-prefix-lax')
+        # uuid-check is disabled too: this test is about custom properties, and the
+        # id is not a UUIDv5 (the check used to be skipped by accident, see list_shoulds)
+        self.assertTrueWithOptions(observed_data, disabled='extensions-use,custom-prefix,custom-prefix-lax,uuid-check')
 
     def test_observable_object_embedded_dict_custom_properties(self):
         observed_data = {
