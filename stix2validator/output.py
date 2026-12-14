@@ -253,19 +253,23 @@ def format_results(results, color=False):
     # functions at the same time are not guaranteed to be kept out of the
     # result or to reach their normal destination.
     with _FORMAT_LOCK:
+        old_handlers = logger.handlers[:]
         old_state = (logger.level, logger.propagate, logger.disabled, _SILENT)
-        logger.addHandler(handler)
+        old_disable = logging.root.manager.disable
+        logger.handlers = [handler]
         logger.setLevel(logging.DEBUG)
         logger.propagate = False
         logger.disabled = False
+        logging.disable(logging.NOTSET)
         _SILENT = False
         try:
             for r in results:
                 r.log()
         finally:
+            logging.disable(old_disable)
+            logger.handlers = old_handlers
             logger.setLevel(old_state[0])
             logger.propagate, logger.disabled, _SILENT = old_state[1:]
-            logger.removeHandler(handler)
 
     text = buf.getvalue()
     if not color:

@@ -236,3 +236,26 @@ def test_str_of_results_matches_format_results():
     assert "Results for: " in str(results)
     for obj_result in results.object_results:
         assert "Results for: " in str(obj_result)
+
+
+def test_format_results_ignores_global_disable_and_other_handlers():
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    out_logger = logging.getLogger('stix2validator.output')
+    seen = []
+
+    class Collector(logging.Handler):
+        def emit(self, record):
+            seen.append(record)
+
+    collector = Collector()
+    out_logger.addHandler(collector)
+    logging.disable(logging.CRITICAL)
+    try:
+        assert "Results for: " in format_results(results)
+        assert logging.root.manager.disable == logging.CRITICAL
+        assert out_logger.handlers.count(collector) == 1
+    finally:
+        logging.disable(logging.NOTSET)
+        out_logger.removeHandler(collector)
+    # The application's own handler must not receive the captured messages
+    assert seen == []
