@@ -2181,6 +2181,7 @@ CHECK_CODES = {
     '275': 'socket-options',
     '276': 'pdf-doc-info',
     '277': 'countries',
+    '278': 'administrative-area',
     '301': 'network-traffic-ports',
     '302': 'extref-hashes',
     '303': 'indicator-properties',

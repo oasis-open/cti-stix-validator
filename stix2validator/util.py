@@ -117,6 +117,8 @@ https://stix2-validator.readthedocs.io/en/latest/best-practices.html.
 |      |                             | Document Information Dictionary keys   |
 | 277  | countries                   | certain property values are valid ISO  |
 |      |                             | 3166-1 ALPHA-2 codes                   |
+| 278  | administrative-area         | certain property values are valid ISO  |
+|      |                             | 3166-2 codes                           |
 | 301  | network-traffic-ports       | network-traffic objects contain both   |
 |      |                             | src_port and dst_port                  |
 | 302  | extref-hashes               | external references SHOULD have hashes |

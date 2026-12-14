@@ -31,6 +31,8 @@ from .musts import (CUSTOM_EXT_LAX_PREFIX_RE, CUSTOM_EXT_PREFIX_RE,
                     CUSTOM_TYPE_LAX_PREFIX_RE, CUSTOM_TYPE_PREFIX_RE)
 
 PROTOCOL_RE = re.compile(r'^[a-zA-Z0-9-]{1,15}$')
+# ISO 3166-2: ISO 3166-1 alpha-2 country code, hyphen, up to three letters/digits
+ISO_3166_2_RE = re.compile(r'^([A-Z]{2})-[A-Z0-9]{1,3}$')
 
 
 def custom_prefix_strict(instance):
@@ -1109,6 +1111,27 @@ def countries(instance):
                          instance['id'], 'marking-definition-type')
 
 
+def administrative_area(instance):
+    """Ensure that the `administrative_area` property of `location` objects is
+    a valid ISO 3166-2 code: a known ISO 3166-1 ALPHA-2 country code, a hyphen
+    and up to three letters or digits (e.g. 'TH-63', 'GB-ENG', 'US-CA').
+
+    The subdivision part is checked for its form only; the list of ISO 3166-2
+    subdivisions is not included.
+    """
+    if instance['type'] != 'location' or 'administrative_area' not in instance:
+        return
+    area = instance['administrative_area']
+    if not isinstance(area, str):
+        return  # wrong type is reported by the schema
+
+    match = ISO_3166_2_RE.match(area.upper())
+    if not match or match.group(1) not in enums.COUNTRY_CODES:
+        return JSONError("Location `administrative_area` should be a valid "
+                         "ISO 3166-2 code (for example 'TH-63'), not '%s'."
+                         % area, instance['id'], 'administrative-area')
+
+
 @cyber_observable_check("2.1")
 def windows_process_priority_format(instance):
     """Ensure the 'priority' property of windows-process-ext ends in '_CLASS'.
@@ -1437,6 +1460,7 @@ CHECKS = {
         socket_options,
         pdf_doc_info,
         countries,
+        administrative_area,
         network_traffic_ports,
         extref_hashes,
         indicator_property_check,
@@ -1498,6 +1522,7 @@ CHECKS = {
         socket_options,
         pdf_doc_info,
         countries,
+        administrative_area,
     ],
     'marking-definition-type': vocab_marking_definition,
     'relationship-types': relationships_strict,
@@ -1557,6 +1582,7 @@ CHECKS = {
         socket_options,
         pdf_doc_info,
         countries,
+        administrative_area,
     ],
     'mime-type': mime_type,
     'protocols': protocols,
@@ -1565,6 +1591,7 @@ CHECKS = {
     'socket-options': socket_options,
     'pdf-doc-info': pdf_doc_info,
     'countries': countries,
+    'administrative-area': administrative_area,
     'network-traffic-ports': network_traffic_ports,
     'extref-hashes': extref_hashes,
     'indicator-properties': indicator_property_check,
@@ -1672,6 +1699,8 @@ def list_shoulds(options):
                         validator_list.append(CHECKS['pdf-doc-info'])
                     if 'countries' not in options.disabled:
                         validator_list.append(CHECKS['countries'])
+                    if 'administrative-area' not in options.disabled:
+                        validator_list.append(CHECKS['administrative-area'])
 
             if 'network-traffic-ports' not in options.disabled:
                 validator_list.append(CHECKS['network-traffic-ports'])
