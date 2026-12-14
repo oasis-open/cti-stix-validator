@@ -582,6 +582,7 @@ class ObservedDataTestCases(ValidatorTest):
             observed_data, ValidationOptions(strict=False))
         assert results.is_valid
         assert not results.errors
+        assert any('{103}' in str(w) for w in results.warnings)
 
         results = validate_parsed_json(
             observed_data, ValidationOptions(strict=True))
