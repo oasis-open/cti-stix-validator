@@ -234,7 +234,10 @@ def pretty_error(error, verbose=False):
             else:
                 raise TypeError
         except TypeError:
-            msg = msg + ':\n' + remove_u(str(error.schema))
+            # In verbose mode, msg is str(error), which already contains the
+            # full schema.
+            if not verbose:
+                msg += ' (for more details use --verbose)'
 
     # Reword forbidden property or value errors
     elif error.validator == 'not':
@@ -278,6 +281,9 @@ def pretty_error(error, verbose=False):
             else:
                 raise TypeError
         except TypeError:
-            msg = msg + ':\n' + remove_u(str(error.schema))
+            # In verbose mode, msg is str(error), which already contains the
+            # full schema.
+            if not verbose:
+                msg += ' (for more details use --verbose)'
 
     return error_loc + msg
