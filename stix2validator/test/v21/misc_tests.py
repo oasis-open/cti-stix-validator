@@ -7,8 +7,7 @@ import sys
 import pytest
 
 from ... import (NoJSONFileFoundError, ValidationOptions, format_results,
-                 print_results, run_validation, validate_file,
-                 validate_string)
+                 print_results, run_validation, validate_file, validate_string)
 from .tool_tests import VALID_TOOL
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format='%(message)s')
@@ -218,3 +217,22 @@ def test_format_results_ignores_silent_and_restores_it():
 def test_format_results_bad_argument():
     with pytest.raises(ValueError):
         format_results("not results")
+
+
+def test_format_results_with_disabled_logger():
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    out_logger = logging.getLogger('stix2validator.output')
+    out_logger.disabled = True
+    try:
+        assert "Results for: " in format_results(results)
+        assert out_logger.disabled is True
+    finally:
+        out_logger.disabled = False
+
+
+def test_str_of_results_matches_format_results():
+    results = validate_file(INVALID_IDENTITY, ValidationOptions(strict=True))
+    assert str(results) == format_results(results).rstrip("\n")
+    assert "Results for: " in str(results)
+    for obj_result in results.object_results:
+        assert "Results for: " in str(obj_result)

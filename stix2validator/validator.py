@@ -200,6 +200,11 @@ class FileValidationResults(BaseResults):
         """
         output.print_file_results(self)
 
+    def __str__(self):
+        """The same text that ``print_results()`` displays (without colors).
+        """
+        return output.format_results(self).rstrip('\n')
+
 
 class ObjectValidationResults(BaseResults):
     """Results of JSON schema validation for a single STIX object.
@@ -263,6 +268,11 @@ class ObjectValidationResults(BaseResults):
         """Print (log) these file validation results.
         """
         output.print_object_results(self)
+
+    def __str__(self):
+        """The same text that ``print_results()`` displays (without colors).
+        """
+        return output.format_results(self).rstrip('\n')
 
 
 class ValidationErrorResults(BaseResults):

@@ -1,6 +1,7 @@
 import io
 import logging
 import re
+import threading
 
 from colorama import Fore, Style, init
 
@@ -10,6 +11,7 @@ _YELLOW = Fore.YELLOW
 _RED = Fore.RED + Style.BRIGHT
 _VERBOSE = False
 _SILENT = False
+_FORMAT_LOCK = threading.RLock()
 _ANSI_RE = re.compile(r'\x1b\[[0-9;]*m')
 
 logger = logging.getLogger(__name__)
@@ -223,7 +225,10 @@ def format_results(results, color=False):
     exactly like :func:`print_results` displays them.
 
     Nothing is printed, and the result does not depend on the logging
-    configuration of the application or on the "silent" setting.
+    configuration of the application (including a disabled logger) or on the
+    "silent" setting. Calls are serialized with a lock, but the function
+    temporarily redirects the module's logger, so it is not meant to be used
+    while other threads print validation results at the same time.
 
     Args:
         results: A list of FileValidationResults or ObjectValidationResults
@@ -243,19 +248,24 @@ def format_results(results, color=False):
     handler = logging.StreamHandler(buf)
     handler.setFormatter(logging.Formatter('%(message)s'))
 
-    old_level, old_propagate, old_silent = logger.level, logger.propagate, _SILENT
-    logger.addHandler(handler)
-    logger.setLevel(logging.DEBUG)
-    logger.propagate = False
-    _SILENT = False
-    try:
-        for r in results:
-            r.log()
-    finally:
-        _SILENT = old_silent
-        logger.propagate = old_propagate
-        logger.setLevel(old_level)
-        logger.removeHandler(handler)
+    # format_results() temporarily redirects this module's logger, so calls
+    # are serialized. Messages that other threads log through the output
+    # functions at the same time are not guaranteed to be kept out of the
+    # result or to reach their normal destination.
+    with _FORMAT_LOCK:
+        old_state = (logger.level, logger.propagate, logger.disabled, _SILENT)
+        logger.addHandler(handler)
+        logger.setLevel(logging.DEBUG)
+        logger.propagate = False
+        logger.disabled = False
+        _SILENT = False
+        try:
+            for r in results:
+                r.log()
+        finally:
+            logger.setLevel(old_state[0])
+            logger.propagate, logger.disabled, _SILENT = old_state[1:]
+            logger.removeHandler(handler)
 
     text = buf.getvalue()
     if not color:

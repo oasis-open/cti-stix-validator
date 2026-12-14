@@ -79,6 +79,8 @@ displays (without color codes, unless called with ``color=True``):
   results = validate_file("stix_file.json")
   text = format_results(results)
 
+For a single file or object result, ``str(results)`` returns the same text.
+
 You can also validate a JSON string using ``validate_string()``, or a Python
 dictionary representing a STIX object using ``validate_instance()``. For more
 information, see the full documentation
