@@ -498,6 +498,10 @@ Optional Checks - STIX 2.1
 |  277   | countries                   | certain property values are valid ISO  | Location 'country' should be a valid   |
 |        |                             | 3166-1 ALPHA-2 codes                   | ISO 3166-1 ALPHA-2 Code.               |
 +--------+-----------------------------+----------------------------------------+----------------------------------------+
+|  278   | administrative-area         | certain property values are valid ISO  | Location 'administrative_area' should  |
+|        |                             | 3166-2 codes                           | be a valid ISO 3166-2 code (for        |
+|        |                             |                                        | example 'TH-63'), not '<value>'.       |
++--------+-----------------------------+----------------------------------------+----------------------------------------+
 |  301   | network-traffic-ports       | network-traffic objects contain both   | The Network Traffic object             |
 |        |                             | src_port and dst_port                  | '<identifier>' should contain both the |
 |        |                             |                                        | 'src_port' and 'dst_port' properties.  |
