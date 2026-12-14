@@ -1602,6 +1602,8 @@ def list_shoulds(options):
     if options.disabled:
         if 'all' not in options.disabled:
             if 'format-checks' not in options.disabled:
+                if 'uuid-check' not in options.disabled:
+                    validator_list.append(CHECKS['uuid-check'])
                 if 'open-vocab-format' not in options.disabled:
                     validator_list.append(CHECKS['open-vocab-format'])
                 if 'kill-chain-names' not in options.disabled:
@@ -1629,6 +1631,18 @@ def list_shoulds(options):
                         validator_list.append(CHECKS['attack-motivation'])
                     if 'attack-resource-level' not in options.disabled:
                         validator_list.append(CHECKS['attack-resource-level'])
+                    if 'grouping-context' not in options.disabled:
+                        validator_list.append(CHECKS['grouping-context'])
+                    if 'implementation-languages' not in options.disabled:
+                        validator_list.append(CHECKS['implementation-languages'])
+                    if 'infrastructure-types' not in options.disabled:
+                        validator_list.append(CHECKS['infrastructure-types'])
+                    if 'malware-capabilities' not in options.disabled:
+                        validator_list.append(CHECKS['malware-capabilities'])
+                    if 'malware-result' not in options.disabled:
+                        validator_list.append(CHECKS['malware-result'])
+                    if 'processor-architecture' not in options.disabled:
+                        validator_list.append(CHECKS['processor-architecture'])
                     if 'identity-class' not in options.disabled:
                         validator_list.append(CHECKS['identity-class'])
                     if 'indicator-pattern-types' not in options.disabled:
@@ -1681,6 +1695,10 @@ def list_shoulds(options):
                 validator_list.append(CHECKS['indicator-properties'])
             if 'deprecated-properties' not in options.disabled:
                 validator_list.append(CHECKS['deprecated-properties'])
+            if 'extension-description' not in options.disabled:
+                validator_list.append(CHECKS['extension-description'])
+            if 'extension-properties' not in options.disabled:
+                validator_list.append(CHECKS['extension-properties'])
 
             if 'extensions-use' not in options.disabled:
                 validator_list.append(CHECKS['extensions-use'])
